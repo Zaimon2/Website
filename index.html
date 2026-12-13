@@ -684,34 +684,127 @@
       }
 
       /* WellMind login + QR additions (prototype UI only) */
-      
+
       .login-screen {
-        min-height: 100vh; display: grid; place-items: center; padding: 24px;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
         background: linear-gradient(135deg, #eaf6f1, #f0eff8);
       }
       .login-card {
-        width: min(100%, 440px); padding: 30px; border-radius: 22px;
-        background: #fff; box-shadow: 0 14px 38px rgba(37,38,59,.12);
+        width: min(100%, 440px);
+        padding: 30px;
+        border-radius: 22px;
+        background: #fff;
+        box-shadow: 0 14px 38px rgba(37, 38, 59, 0.12);
       }
-      .login-card h2 { margin: 8px 0; color: var(--navy); }
-      .login-card .login-subtitle { color: var(--text-muted); font-size: 14px; }
-      .login-card .form-field { margin: 16px 0; }
-      .login-card input, .login-card select {
-        width: 100%; padding: 12px; border: 1px solid var(--border);
-        border-radius: 10px; background: #fff;
+      .login-card h2 {
+        margin: 8px 0;
+        color: var(--navy);
+      }
+      .login-card .login-subtitle {
+        color: var(--text-muted);
+        font-size: 14px;
+      }
+      .login-card .form-field {
+        margin: 16px 0;
+      }
+      .login-card input,
+      .login-card select {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: #fff;
       }
       .login-warning {
-        background: #fff5e9; color: #815522; border-radius: 10px;
-        padding: 11px; font-size: 12px; margin-top: 14px;
+        background: #fff5e9;
+        color: #815522;
+        border-radius: 10px;
+        padding: 11px;
+        font-size: 12px;
+        margin-top: 14px;
       }
-      #loginError { color: #b42318; font-size: 13px; margin-top: 10px; }
-      .qr-wrap { display: grid; place-items: center; padding: 20px; }
-      #qrOutput { padding: 12px; background: white; min-height: 20px; }
+      #loginError {
+        color: #b42318;
+        font-size: 13px;
+        margin-top: 10px;
+      }
+      .qr-wrap {
+        display: grid;
+        place-items: center;
+        padding: 20px;
+      }
+      #qrOutput {
+        padding: 12px;
+        background: white;
+        min-height: 20px;
+      }
 
+      [hidden] {
+        display: none !important;
+      } /* hidden must beat flex and grid */
+      .user-chip {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 13px;
+        font-weight: bold;
+      } /* header account */
+      .password-row {
+        display: flex;
+        gap: 8px;
+      } /* input plus toggle */
 
-      [hidden] { display: none !important; } /* hidden must beat flex and grid */
-      .user-chip { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: bold; } /* header account */
-      .password-row { display: flex; gap: 8px; } /* input plus toggle */
+      .chat-window {
+        max-height: 460px;
+      } /* room for referral cards */
+      .referral {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 13px;
+        padding: 12px;
+        font-size: 13px;
+      } /* card */
+      .referral.urgent {
+        border: 2px solid var(--coral);
+        background: #fff4f1;
+      } /* crisis style */
+      .referral .contact-row {
+        padding: 10px;
+        margin: 8px 0;
+      } /* compact rows */
+      .referral-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      } /* button group */
+
+      .consent-text {
+        max-height: 260px;
+        overflow-y: auto;
+        padding: 0 14px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        font-size: 13px;
+      } /* scrollable terms */
+      .consent-check {
+        display: flex;
+        gap: 10px;
+        margin: 14px 0;
+        font-size: 13px;
+        font-weight: bold;
+        align-items: flex-start;
+      } /* agreement row */
+      .consent-check input {
+        width: auto;
+        margin-top: 3px;
+      } /* override full-width inputs */
+      #agreeBtn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      } /* locked until checked */
     </style>
   </head>
 
@@ -737,16 +830,82 @@
         <div class="form-field">
           <label for="loginPass">Password</label>
           <div class="password-row">
-            <input id="loginPass" type="password" autocomplete="current-password" required />
-            <button class="button button-neutral" type="button" id="togglePass">Show</button>
+            <input
+              id="loginPass"
+              type="password"
+              autocomplete="current-password"
+              required
+            />
+            <button class="button button-neutral" type="button" id="togglePass">
+              Show
+            </button>
           </div>
         </div>
         <button class="button button-primary" type="submit">Log in</button>
         <div id="loginError" role="alert"></div>
         <div class="login-warning">
-          Demo accounts: <b>student</b>, <b>professional</b> or <b>counselor</b>.
-          Password: <b>demo123</b>. Do not enter a real password.
+          Demo accounts: <b>student</b>, <b>professional</b> or
+          <b>counselor</b>. Password: <b>demo123</b>. Do not enter a real
+          password.
         </div>
+      </form>
+    </main>
+
+    <!-- Consent step, shown after a correct login -->
+    <main class="login-screen" id="consentScreen" hidden>
+      <form class="login-card" id="consentForm">
+        <div class="eyebrow">Before you continue</div>
+        <h2>Consent form</h2>
+        <div class="consent-text" tabindex="0">
+          <p>
+            <b>Purpose.</b> WellMind is a school demo for mood reflection. It
+            does not diagnose or treat, and it is not a substitute for a
+            professional.
+          </p>
+          <p>
+            <b>What is recorded.</b> Your mood, reflections, stress and energy
+            levels, and the date of each check-in.
+          </p>
+          <p>
+            <b>Where it stays.</b> Entries are saved only in this browser and
+            are not sent to a server or a counselor. Anyone using this device
+            may be able to see them. You can export or clear them in Mood
+            History.
+          </p>
+          <p>
+            <b>Outside links.</b> Directions and therapist searches open Google
+            Maps.
+          </p>
+          <p>
+            <b>Monitoring.</b> No one monitors the chat. In an emergency, call
+            911 or the NCMH hotline 1553.
+          </p>
+          <p>
+            <b>Your choice.</b> Participation is voluntary. You may decline or
+            log out at any time. This consent follows the intent of the Data
+            Privacy Act of 2012 (RA 10173).
+          </p>
+          <p>
+            <b>Under 18?</b> Ask a parent or guardian to read this and agree
+            before you continue.
+          </p>
+        </div>
+        <label class="consent-check">
+          <input type="checkbox" id="consentBox" required />
+          I have read and agree to this consent form. If I am under 18, my
+          parent or guardian agrees too.
+        </label>
+        <button
+          class="button button-primary"
+          type="submit"
+          id="agreeBtn"
+          disabled
+        >
+          Agree and continue
+        </button>
+        <button class="button button-neutral" type="button" id="declineBtn">
+          Decline
+        </button>
       </form>
     </main>
 
@@ -787,7 +946,12 @@
             <h2 class="page-title" id="pageTitle">Welcome to WellMind</h2>
           </div>
 
-          <div class="user-chip"><span id="userName"></span><button class="button button-neutral" type="button" id="logoutBtn">Log out</button></div>
+          <div class="user-chip">
+            <span id="userName"></span
+            ><button class="button button-neutral" type="button" id="logoutBtn">
+              Log out
+            </button>
+          </div>
 
           <label class="role-picker" hidden>
             Role
@@ -863,10 +1027,23 @@
           <div class="card" style="text-align: center">
             <h3 style="margin: 0">Scan to open WellMind</h3>
             <p class="muted">Point your phone camera at the code.</p>
-             
-            <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAXIAAAFyAQAAAADAX2ykAAACcUlEQVR4nO2bTYrbQBBGX6UFXrYgB5ijtG+QI+VMuYF0FB8gIC0HZL4sutqyBybJgKJYQ9XCC/VbfFBU10+XTXzExi8fwiH44IMPPvjgg3+PN7cOmM3M+vbtPLez8456gt+YL5KkCcx6kC5mlAk0kCRJeuT/tZ7gN+Znj1BpSmLsU3WonQEP7F31BL8N3739MH57NcHVxAxi3ldP8Nvyb/1r5XKSlenrwnj+D3qC35Zv/s2CNWDHlwXIPzsrP+B+BPJs+oP/K360VjWfAcqlw75fTgKutXzeV0/wG/E1ftcIrVl37BOMPeaBvZ+e4Lflqc1PmVL9kSagTABZ3hoVLZXT8Gz6g/+DeXObFzRkCUiqra93vUn1oIR/D8i3uMw3X5JUQ7d+y4uHc/j3iLz7t97K9Rpeqi/9dEpxPx+Yv+Vf0ABoyM3Jbkka8hLxe0ze6+exT4vVhvfSYeTJ55OOJdk+eoLflm/3cw1Yr6WkKd3nXyJ+j8rflck1zQ61yHq0HPn32HzRAswdwNW8HdYtkmmDrWfVH/x71urnpBamC9W/3gm3ninu5yPyrX7WwpvRlc+vJjy6w79H5G/zjVZG3TJxPR1Ye6bw7/H4u/4X8Fv53ufQtnfCv4flvSvSAuTXh5dCSev2zrPqD/73/Lo/6Qt1l87TMXPXnvt31BP8xny5DaGrQ/urMdqpzTd21xP8Rvx9/i1rkzSBF9Hgl3TUz5+Br0vQZ1Jb28gLMMd+zifhzewkxh40zL7kzvgS++0H57PUet1X8/lzbjPLMl3bt2fVH/w71t4XAHicOq+vRvF+dFTe4v/dwQcffPDBB787/wvCoO3ErcPthwAAAABJRU5ErkJggg==" alt="QR code for https://zaimon2.github.io/Website/" style="width: 220px; max-width: 100%" />
-            <p><a href="https://zaimon2.github.io/Website/">https://zaimon2.github.io/Website/</a></p>
-            <a class="button button-soft" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAXIAAAFyAQAAAADAX2ykAAACcUlEQVR4nO2bTYrbQBBGX6UFXrYgB5ijtG+QI+VMuYF0FB8gIC0HZL4sutqyBybJgKJYQ9XCC/VbfFBU10+XTXzExi8fwiH44IMPPvjgg3+PN7cOmM3M+vbtPLez8456gt+YL5KkCcx6kC5mlAk0kCRJeuT/tZ7gN+Znj1BpSmLsU3WonQEP7F31BL8N3739MH57NcHVxAxi3ldP8Nvyb/1r5XKSlenrwnj+D3qC35Zv/s2CNWDHlwXIPzsrP+B+BPJs+oP/K360VjWfAcqlw75fTgKutXzeV0/wG/E1ftcIrVl37BOMPeaBvZ+e4Lflqc1PmVL9kSagTABZ3hoVLZXT8Gz6g/+DeXObFzRkCUiqra93vUn1oIR/D8i3uMw3X5JUQ7d+y4uHc/j3iLz7t97K9Rpeqi/9dEpxPx+Yv+Vf0ABoyM3Jbkka8hLxe0ze6+exT4vVhvfSYeTJ55OOJdk+eoLflm/3cw1Yr6WkKd3nXyJ+j8rflck1zQ61yHq0HPn32HzRAswdwNW8HdYtkmmDrWfVH/x71urnpBamC9W/3gm3ninu5yPyrX7WwpvRlc+vJjy6w79H5G/zjVZG3TJxPR1Ye6bw7/H4u/4X8Fv53ufQtnfCv4flvSvSAuTXh5dCSev2zrPqD/73/Lo/6Qt1l87TMXPXnvt31BP8xny5DaGrQ/urMdqpzTd21xP8Rvx9/i1rkzSBF9Hgl3TUz5+Br0vQZ1Jb28gLMMd+zifhzewkxh40zL7kzvgS++0H57PUet1X8/lzbjPLMl3bt2fVH/w71t4XAHicOq+vRvF+dFTe4v/dwQcffPDBB787/wvCoO3ErcPthwAAAABJRU5ErkJggg==" download="wellmind-qr.png">Download QR</a>
+            <!-- QR is embedded, so it also works offline -->
+            <img
+              src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAXIAAAFyAQAAAADAX2ykAAACcUlEQVR4nO2bTYrbQBBGX6UFXrYgB5ijtG+QI+VMuYF0FB8gIC0HZL4sutqyBybJgKJYQ9XCC/VbfFBU10+XTXzExi8fwiH44IMPPvjgg3+PN7cOmM3M+vbtPLez8456gt+YL5KkCcx6kC5mlAk0kCRJeuT/tZ7gN+Znj1BpSmLsU3WonQEP7F31BL8N3739MH57NcHVxAxi3ldP8Nvyb/1r5XKSlenrwnj+D3qC35Zv/s2CNWDHlwXIPzsrP+B+BPJs+oP/K360VjWfAcqlw75fTgKutXzeV0/wG/E1ftcIrVl37BOMPeaBvZ+e4Lflqc1PmVL9kSagTABZ3hoVLZXT8Gz6g/+DeXObFzRkCUiqra93vUn1oIR/D8i3uMw3X5JUQ7d+y4uHc/j3iLz7t97K9Rpeqi/9dEpxPx+Yv+Vf0ABoyM3Jbkka8hLxe0ze6+exT4vVhvfSYeTJ55OOJdk+eoLflm/3cw1Yr6WkKd3nXyJ+j8rflck1zQ61yHq0HPn32HzRAswdwNW8HdYtkmmDrWfVH/x71urnpBamC9W/3gm3ninu5yPyrX7WwpvRlc+vJjy6w79H5G/zjVZG3TJxPR1Ye6bw7/H4u/4X8Fv53ufQtnfCv4flvSvSAuTXh5dCSev2zrPqD/73/Lo/6Qt1l87TMXPXnvt31BP8xny5DaGrQ/urMdqpzTd21xP8Rvx9/i1rkzSBF9Hgl3TUz5+Br0vQZ1Jb28gLMMd+zifhzewkxh40zL7kzvgS++0H57PUet1X8/lzbjPLMl3bt2fVH/w71t4XAHicOq+vRvF+dFTe4v/dwQcffPDBB787/wvCoO3ErcPthwAAAABJRU5ErkJggg=="
+              alt="QR code for https://zaimon2.github.io/Website/"
+              style="width: 220px; max-width: 100%"
+            />
+            <p>
+              <a href="https://zaimon2.github.io/Website/"
+                >https://zaimon2.github.io/Website/</a
+              >
+            </p>
+            <a
+              class="button button-soft"
+              href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAXIAAAFyAQAAAADAX2ykAAACcUlEQVR4nO2bTYrbQBBGX6UFXrYgB5ijtG+QI+VMuYF0FB8gIC0HZL4sutqyBybJgKJYQ9XCC/VbfFBU10+XTXzExi8fwiH44IMPPvjgg3+PN7cOmM3M+vbtPLez8456gt+YL5KkCcx6kC5mlAk0kCRJeuT/tZ7gN+Znj1BpSmLsU3WonQEP7F31BL8N3739MH57NcHVxAxi3ldP8Nvyb/1r5XKSlenrwnj+D3qC35Zv/s2CNWDHlwXIPzsrP+B+BPJs+oP/K360VjWfAcqlw75fTgKutXzeV0/wG/E1ftcIrVl37BOMPeaBvZ+e4Lflqc1PmVL9kSagTABZ3hoVLZXT8Gz6g/+DeXObFzRkCUiqra93vUn1oIR/D8i3uMw3X5JUQ7d+y4uHc/j3iLz7t97K9Rpeqi/9dEpxPx+Yv+Vf0ABoyM3Jbkka8hLxe0ze6+exT4vVhvfSYeTJ55OOJdk+eoLflm/3cw1Yr6WkKd3nXyJ+j8rflck1zQ61yHq0HPn32HzRAswdwNW8HdYtkmmDrWfVH/x71urnpBamC9W/3gm3ninu5yPyrX7WwpvRlc+vJjy6w79H5G/zjVZG3TJxPR1Ye6bw7/H4u/4X8Fv53ufQtnfCv4flvSvSAuTXh5dCSev2zrPqD/73/Lo/6Qt1l87TMXPXnvt31BP8xny5DaGrQ/urMdqpzTd21xP8Rvx9/i1rkzSBF9Hgl3TUz5+Br0vQZ1Jb28gLMMd+zifhzewkxh40zL7kzvgS++0H57PUet1X8/lzbjPLMl3bt2fVH/w71t4XAHicOq+vRvF+dFTe4v/dwQcffPDBB787/wvCoO3ErcPthwAAAABJRU5ErkJggg=="
+              download="wellmind-qr.png"
+              >Download QR</a
+            >
           </div>
 
           <div class="card">
@@ -970,6 +1147,17 @@
             </div>
 
             <div class="chat-options">
+              <button onclick="chooseChatPrompt('I am really stressed.')">
+                I'm really stressed
+              </button>
+              <button
+                onclick="chooseChatPrompt('I need a therapist or doctor.')"
+              >
+                Find a therapist
+              </button>
+              <button onclick="chooseChatPrompt('I need urgent help.')">
+                Urgent help
+              </button>
               <button onclick="chooseChatPrompt('I feel stressed.')">
                 I feel stressed
               </button>
@@ -1073,7 +1261,8 @@
             </div>
 
             <div class="notice">
-              This app is a demo, but these hotline numbers are real. In an emergency, call 911.
+              This app is a demo, but these hotline numbers are real. In an
+              emergency, call 911.
             </div>
           </div>
         </section>
@@ -1278,6 +1467,18 @@
         document.getElementById("energyValue").textContent = "5 / 10";
         renderMoodButtons();
 
+        if (
+          checkIn.stress >= 8 ||
+          URGENT.test(checkIn.thoughts.replace(/\u2019/g, "'"))
+        ) {
+          showScreen("chat");
+          addChatMessage(
+            "Your check-in was saved. It suggests you may need extra support today.",
+            "app",
+          );
+          showReferral(URGENT.test(checkIn.thoughts.replace(/\u2019/g, "'")));
+        }
+
         const successMessage = document.getElementById("checkinSuccess");
         successMessage.style.display = "block";
 
@@ -1421,7 +1622,7 @@
 
       function chooseChatPrompt(promptText) {
         addChatMessage(promptText, "user");
-        addChatMessage(getGuidedReply(promptText), "app");
+        respond(promptText);
       }
 
       document
@@ -1437,56 +1638,206 @@
           }
 
           addChatMessage(message, "user");
-          addChatMessage(getGuidedReply(message), "app");
+          respond(message);
           chatInput.value = "";
         });
 
-    
+      const URGENT =
+        /urgent help|suicid|kill(ing)? myself|end (my|this) life|want(ed)? to die|wanna die|hurt(ing)? myself|self[- ]?harm|don'?t want to (live|be here)|no reason to live|better off without me|pakamatay|gusto ko (na(ng)? )?mamatay|ayoko na(ng)? mabuhay|gusto na ko (ma)?matay|[mn]ag?hikog|mohikog|dili na ko gusto mabuhi/i; // crisis phrases
+      const HIGH =
+        /(really|so|very|too|super|sobrang) stress|extremely|overwhelm|can'?t (cope|handle|take)|panic|breakdown|hopeless|burn(ed|t)? ?out|grabe.*stress|stress(ed)? kaayo|hindi ko na kaya|dili na (nako )?kaya/i; // heavy stress
+      const ASK =
+        /therap|psychiatr|psycholog|counsel|doctor|doktor|hospital|refer|talk to someone/i;
+
+      const PLACES = [
+        {
+          name: "Southern Philippines Medical Center (SPMC)",
+          note: "Government hospital with psychiatry, J.P. Laurel Ave, Davao City",
+          tel: "(082) 227-2731",
+        },
+        {
+          name: "Davao Doctors Hospital",
+          note: "Private hospital, E. Quirino Ave. Ask for Psychiatry or the ER",
+          tel: "(082) 222-8000",
+        },
+      ];
+      const HOTLINES = [
+        { name: "Emergency", note: "Immediate danger", tel: "911" },
+        {
+          name: "NCMH Crisis Hotline",
+          note: "24/7 emotional support",
+          tel: "1553",
+        },
+        {
+          name: "NCMH mobile",
+          note: "24/7 emotional support",
+          tel: "0917-899-8727",
+        },
+      ];
+
+      const mapLink = (query) =>
+        "https://www.google.com/maps/search/?api=1&query=" +
+        encodeURIComponent(query);
+
+      function contactRow(c, withMap) {
+        const call = `<a class="button button-primary" href="tel:${c.tel.replace(/[^\d+]/g, "")}">Call ${c.tel}</a>`;
+        const map = withMap
+          ? `<a class="button button-soft" target="_blank" rel="noopener" href="${mapLink(c.name + " Davao City")}">Directions</a>`
+          : "";
+        return `<div class="contact-row"><div><strong>${c.name}</strong><small>${c.note}</small></div><div class="referral-actions">${call}${map}</div></div>`;
+      }
+
+      function showReferral(urgent) {
+        const chat = document.getElementById("chatWindow");
+        const card = document.createElement("div");
+        card.className = "referral" + (urgent ? " urgent" : "");
+        const hotlines = HOTLINES.map((c) => contactRow(c, false)).join("");
+        const places = PLACES.map((c) => contactRow(c, true)).join("");
+        card.innerHTML =
+          (urgent
+            ? "<strong>Please reach out now. You don't have to handle this alone.</strong><p>Call one of these, or ask someone near you to stay with you. If you are in immediate danger, call 911 or go to the nearest emergency room.</p>" +
+              hotlines +
+              places
+            : "<strong>Suggested referral</strong><p>A therapist, psychiatrist or guidance counselor can help. Call first to check schedules and fees.</p>" +
+              places +
+              hotlines) +
+          `<div class="referral-actions"><a class="button button-soft" target="_blank" rel="noopener" href="${mapLink("psychologist psychiatrist therapist near me")}">Therapists near me</a>
+           <button type="button" class="button button-neutral slip">Download referral slip</button></div>`;
+        card
+          .querySelector(".slip")
+          .addEventListener("click", () => downloadSlip(urgent));
+        chat.appendChild(card);
+        chat.scrollTop = card.offsetTop - chat.offsetTop;
+      }
+
+      function downloadSlip(urgent) {
+        const last = getSavedCheckIns()[0];
+        const text = [
+          "WellMind referral slip (demo, not a medical document)",
+          "Date: " + new Date().toLocaleString(),
+          "Priority: " + (urgent ? "URGENT" : "Routine"),
+          "Latest self-rated stress: " +
+            (last ? last.stress + "/10" : "not recorded"),
+          "Request: assessment by a mental health professional",
+          "Name: ______________________",
+        ].join("\n");
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(
+          new Blob([text], { type: "text/plain" }),
+        );
+        link.download = "wellmind-referral.txt";
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+      }
+
+      function respond(message) {
+        const text = message.replace(/\u2019/g, "'");
+        const urgent = URGENT.test(text);
+        if (urgent) {
+          addChatMessage(
+            "I'm really glad you told me. Your safety comes first.",
+            "app",
+          );
+        } else if (HIGH.test(text) || ASK.test(text)) {
+          addChatMessage(
+            "That sounds like a lot to carry. Here is where you can get support.",
+            "app",
+          );
+        } else {
+          addChatMessage(getGuidedReply(message), "app");
+          return;
+        }
+        showReferral(urgent);
+      }
+
       const ACCOUNTS = {
         student: { user: "student", name: "Student" },
         professional: { user: "professional", name: "Working Professional" },
         agent: { user: "counselor", name: "Counselor" },
       };
       const DEMO_PASSWORD = "demo123";
-      const SESSION_KEY = "wellmind_demo_role";
+      const SESSION_KEY = "wellmind_demo_consented_role";
       const WELCOME = {
-        student: "Take a moment to notice your mood, thoughts, stress, and energy. Your feelings deserve attention.",
-        professional: "Pause during your day to check your mood, reflect on your thoughts, and notice your stress and energy.",
-        agent: "Welcome, Counselor. Open the Crisis Support Desk to view fictional sample cases.",
+        student:
+          "Take a moment to notice your mood, thoughts, stress, and energy. Your feelings deserve attention.",
+        professional:
+          "Pause during your day to check your mood, reflect on your thoughts, and notice your stress and energy.",
+        agent:
+          "Welcome, Counselor. Open the Crisis Support Desk to view fictional sample cases.",
       };
 
       function enterApp(role) {
-        STORAGE_KEY = role === "student" ? "wellmind_demo_checkins" : "wellmind_demo_checkins_" + role;
+        STORAGE_KEY =
+          role === "student"
+            ? "wellmind_demo_checkins"
+            : "wellmind_demo_checkins_" + role;
         userRoleSelect.value = role;
-        document.getElementById("welcomeDescription").textContent = WELCOME[role];
+        document.getElementById("welcomeDescription").textContent =
+          WELCOME[role];
         document.getElementById("userName").textContent = ACCOUNTS[role].name;
-        document.querySelector('[data-screen="agent"]').hidden = role !== "agent";
+        document.querySelector('[data-screen="agent"]').hidden =
+          role !== "agent";
         document.getElementById("loginScreen").hidden = true;
         document.getElementById("app").hidden = false;
         showScreen("home");
       }
 
-      document.getElementById("loginForm").addEventListener("submit", (event) => {
-        event.preventDefault();
-        const role = document.getElementById("loginRole").value;
-        const user = document.getElementById("loginUser").value.trim().toLowerCase();
-        const pass = document.getElementById("loginPass").value;
-        if (user !== ACCOUNTS[role].user || pass !== DEMO_PASSWORD) {
-          document.getElementById("loginError").textContent = "Wrong username or password for the selected role.";
-          return;
-        }
-        try { sessionStorage.setItem(SESSION_KEY, role); } catch (e) {}
-        enterApp(role);
+      document
+        .getElementById("loginForm")
+        .addEventListener("submit", (event) => {
+          event.preventDefault();
+          const role = document.getElementById("loginRole").value;
+          const user = document
+            .getElementById("loginUser")
+            .value.trim()
+            .toLowerCase();
+          const pass = document.getElementById("loginPass").value;
+          if (user !== ACCOUNTS[role].user || pass !== DEMO_PASSWORD) {
+            document.getElementById("loginError").textContent =
+              "Wrong username or password for the selected role.";
+            return;
+          }
+          pendingRole = role;
+          document.getElementById("loginScreen").hidden = true;
+          document.getElementById("consentScreen").hidden = false;
+          window.scrollTo(0, 0);
+        });
+
+      let pendingRole = "";
+      const consentBox = document.getElementById("consentBox");
+
+      consentBox.addEventListener("change", () => {
+        document.getElementById("agreeBtn").disabled = !consentBox.checked;
       });
 
-      document.getElementById("togglePass").addEventListener("click", function () {
-        const field = document.getElementById("loginPass");
-        field.type = field.type === "password" ? "text" : "password";
-        this.textContent = field.type === "password" ? "Show" : "Hide";
-      });
+      document
+        .getElementById("consentForm")
+        .addEventListener("submit", (event) => {
+          event.preventDefault();
+          if (!consentBox.checked || !ACCOUNTS[pendingRole]) return;
+          try {
+            sessionStorage.setItem(SESSION_KEY, pendingRole);
+          } catch (e) {}
+          document.getElementById("consentScreen").hidden = true;
+          enterApp(pendingRole);
+        });
+
+      document
+        .getElementById("declineBtn")
+        .addEventListener("click", () => location.reload());
+
+      document
+        .getElementById("togglePass")
+        .addEventListener("click", function () {
+          const field = document.getElementById("loginPass");
+          field.type = field.type === "password" ? "text" : "password";
+          this.textContent = field.type === "password" ? "Show" : "Hide";
+        });
 
       document.getElementById("logoutBtn").addEventListener("click", () => {
-        try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
+        try {
+          sessionStorage.removeItem(SESSION_KEY);
+        } catch (e) {}
         location.reload();
       });
 
